@@ -37,7 +37,7 @@ Node.js 22.13+ (`node:http`, `node:sqlite`), `@simplewebauthn/server`, `@simplew
 ## Run locally
 
 ```bash
-cd web3-modules
+cd web3-demos
 npm install
 node passkey-wallet/server.mjs     # http://localhost:4182/
 ```

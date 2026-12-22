@@ -36,7 +36,7 @@ Node.js 22.13+ (`node:http`, `node:crypto`, `node:sqlite`), plain HTML/CSS/JS, `
 ## Run locally
 
 ```bash
-cd web3-modules
+cd web3-demos
 npm install
 node usdc-payments/server.mjs      # http://localhost:4181/dashboard
 ```

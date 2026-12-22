@@ -21,8 +21,8 @@ Working open-source modules for stablecoin payments and wallets, built by MAXIMU
 Requirements: **Node.js 22.13 or newer** (the modules use the built-in `node:sqlite` module) and npm.
 
 ```bash
-git clone https://github.com/MaksimProkopyev/web3-modules.git
-cd web3-modules
+git clone https://github.com/MaksimProkopyev/web3-demos.git
+cd web3-demos
 bash start.sh       # installs dependencies on first run and starts all modules
 ```
 
