@@ -9,7 +9,7 @@ Two small, working web3 demos built by MAXIMUM to show how we build backends aro
 | [USDC payment acceptance](usdc-payments/README.md) | Invoices and payment links with QR codes, HMAC-signed webhooks with retries, reconciliation dashboard, CSV export | Simulated Base Sepolia settlement (no blockchain calls, no real funds) |
 | [Passkey wallet cabinet](passkey-wallet/README.md) | Account creation and sign-in with a passkey, embedded account bound to the passkey, transfers approved with the passkey | Real WebAuthn passkeys; balances and transfers on a simulated test network |
 
-![Demo index](screens/index.png)
+![Demo index](screens/index.svg)
 
 ## Run locally
 
@@ -48,6 +48,6 @@ No real blockchain, no real money and no browser wallet extension are involved. 
 
 | USDC payments dashboard | Payment link | Passkey wallet cabinet |
 | --- | --- | --- |
-| ![USDC payments dashboard](screens/usdc-1-dashboard.png) | ![Payment link](screens/usdc-2-payment-link.png) | ![Passkey wallet cabinet](screens/wallet-4-history.png) |
+| ![USDC payments dashboard](screens/usdc-1-dashboard.svg) | ![Payment link](screens/usdc-2-payment-link.svg) | ![Passkey wallet cabinet](screens/wallet-4-history.svg) |
 
 More screenshots are in [screens/](screens/) and in each demo's README.

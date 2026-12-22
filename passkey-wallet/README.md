@@ -20,15 +20,15 @@ Note: the embedded account here is a ledger entry bound to the passkey, not a de
 
 ## Screenshots
 
-![Cabinet with balance, send and receive, transaction history, passkeys and security log](../screens/wallet-4-history.png)
+![Cabinet with balance, send and receive, transaction history, passkeys and security log](../screens/wallet-4-history.svg)
 
 | Create account | Cabinet after sign-up | Approve a transfer with the passkey |
 | --- | --- | --- |
-| ![Create account](../screens/wallet-1-signup.png) | ![Cabinet](../screens/wallet-2-cabinet.png) | ![Approve transfer](../screens/wallet-3-approve-transfer.png) |
+| ![Create account](../screens/wallet-1-signup.svg) | ![Cabinet](../screens/wallet-2-cabinet.svg) | ![Approve transfer](../screens/wallet-3-approve-transfer.svg) |
 
 | Sign in with a passkey | Mobile view |
 | --- | --- |
-| ![Sign in](../screens/wallet-5-signin.png) | ![Mobile view](../screens/wallet-6-mobile.png) |
+| ![Sign in](../screens/wallet-5-signin.svg) | ![Mobile view](../screens/wallet-6-mobile.svg) |
 
 ## Stack
 

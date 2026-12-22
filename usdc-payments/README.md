@@ -19,15 +19,15 @@ A merchant creates an invoice in USDC and gets a payment link with a QR code. Ea
 
 ## Screenshots
 
-![Merchant dashboard: invoices, reconciliation, incoming transfers, webhook deliveries](../screens/usdc-1-dashboard.png)
+![Merchant dashboard: invoices, reconciliation, incoming transfers, webhook deliveries](../screens/usdc-1-dashboard.svg)
 
 | Payment link | Underpaid | Paid |
 | --- | --- | --- |
-| ![Payment link](../screens/usdc-2-payment-link.png) | ![Underpaid invoice](../screens/usdc-3-underpaid.png) | ![Paid invoice](../screens/usdc-4-paid.png) |
+| ![Payment link](../screens/usdc-2-payment-link.svg) | ![Underpaid invoice](../screens/usdc-3-underpaid.svg) | ![Paid invoice](../screens/usdc-4-paid.svg) |
 
 | Webhook retries during an endpoint outage | Exceptions: overpayment and duplicate payment | Payment page on mobile |
 | --- | --- | --- |
-| ![Webhook retries](../screens/usdc-5-webhook-retry.png) | ![Exceptions](../screens/usdc-8-exceptions.png) | ![Mobile payment page](../screens/usdc-7-payment-mobile.png) |
+| ![Webhook retries](../screens/usdc-5-webhook-retry.svg) | ![Exceptions](../screens/usdc-8-exceptions.svg) | ![Mobile payment page](../screens/usdc-7-payment-mobile.svg) |
 
 ## Stack
 
