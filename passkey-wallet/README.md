@@ -1,8 +1,8 @@
-# Passkey wallet cabinet — embedded account, no seed phrase
+# Passkey Embedded Wallet — client cabinet, embedded account, no seed phrase
 
-**Demo / Own Project — MAXIMUM (https://maximumstudio.dev)**
+**Open-source module by MAXIMUM (https://maximumstudio.dev)**
 
-Not client work. The demo contacts are fictional.
+The sample counterparties (Acme Studio, Orbit Media) are fictional.
 
 > **Passkeys are real.** Account creation, sign-in and transfer approval use real WebAuthn passkeys, verified on the server. Balances and transfers live on a simulated test network; no real funds are moved.
 
@@ -12,9 +12,9 @@ A client cabinet where the user creates an account and signs in with a **passkey
 
 - **Real passkeys.** Registration and sign-in use the browser WebAuthn API. The server verifies the challenge, origin, RP ID and user verification with `@simplewebauthn/server`. Challenges are single-use, so a captured approval cannot be replayed.
 - **No seed phrase, no private key.** The passkey's private key stays on the user's device or password manager. The server stores only the public key, credential ID, sign counter and device type. No browser wallet extension is used.
-- **Cabinet.** Balance in test USDC, account address, send form with demo contacts, incoming transfer simulator, transaction history with confirmation status and the passkey that approved each transfer, list of passkeys, and a security and event log.
+- **Cabinet.** Balance in test USDC, account address, send form with sample counterparties, incoming test transfer, transaction history with confirmation status and the passkey that approved each transfer, list of passkeys, and a security and event log.
 - **Extra passkey.** "Add another passkey" registers a second passkey for the same account.
-- **Simulated test network.** New accounts get 250 test USDC from a demo faucet; incoming transfers are credited after 2 confirmations.
+- **Simulated test network.** New accounts get 250 test USDC from a test faucet; incoming transfers are credited after 2 confirmations.
 
 Note: the embedded account here is a ledger entry bound to the passkey, not a deployed smart-contract account. In a real product it would be a smart account (for example ERC-4337 with P-256 / RIP-7212 passkey verification) or an account from a wallet infrastructure provider.
 
@@ -37,7 +37,7 @@ Node.js 22.13+ (`node:http`, `node:sqlite`), `@simplewebauthn/server`, `@simplew
 ## Run locally
 
 ```bash
-cd web3-demos
+cd web3-modules
 npm install
 node passkey-wallet/server.mjs     # http://localhost:4182/
 ```

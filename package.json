@@ -1,7 +1,7 @@
 {
-  "name": "maximum-web3-demos",
+  "name": "maximum-web3-modules",
   "version": "1.0.0",
-  "description": "Demo / Own Project - MAXIMUM (https://maximumstudio.dev): web3 demos",
+  "description": "Open-source backend and wallet modules by MAXIMUM (https://maximumstudio.dev)",
   "scripts": {
     "start": "./start.sh",
     "stop": "./stop.sh"

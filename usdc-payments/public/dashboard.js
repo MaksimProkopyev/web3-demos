@@ -22,7 +22,7 @@
     $('#txs tbody').innerHTML = txs.map((t) => '<tr><td class="mono" title="' + esc(t.tx_hash) + '">' + short(t.tx_hash, 5) + '<div class="muted" style="font-size:11px">' + time(t.detected_at) + '</div></td><td class="num">' + usdc(t.amount) + '</td><td class="mono" title="' + esc(t.to_addr) + '">' + short(t.to_addr, 4) + '</td><td class="mono">' + t.confirmations + '/' + S.required_confirmations + '</td><td class="mono">' + esc(t.invoice_number || '—') + '</td><td>' + st(t.confirmed_at ? t.match_status : 'detected') + '</td></tr>').join('') || '<tr><td colspan="6" class="muted">No transfers yet</td></tr>';
 
     $('#dlv tbody').innerHTML = dl.map((d) => '<tr><td class="mono">' + esc(d.event_id) + '<div class="muted" style="font-size:11px">' + time(d.created_at) + '</div></td><td class="mono">' + esc(d.type) + '</td><td class="mono">' + esc(d.invoice_number || '—') + '</td><td class="num">' + d.attempt + '</td><td class="mono">' + (d.response_code ?? '—') + '</td><td>' + (d.verified === 1 ? '<span class="st ok">verified</span>' : d.verified === 0 ? st('invalid') : '<span class="muted">—</span>') + '</td><td>' + st(d.status) + (d.note && d.status !== 'delivered' ? '<div class="muted" style="font-size:11px">' + esc(d.note) + '</div>' : '') + '</td><td>' + (d.status !== 'delivered' ? '<button class="small" data-retry="' + esc(d.id) + '">Retry</button>' : '') + '</td></tr>').join('') || '<tr><td colspan="8" class="muted">No webhooks yet</td></tr>';
-    if (dl[0]) $('#payload').textContent = 'X-Demo-Signature: ' + dl[0].signature + '\n\n' + JSON.stringify(JSON.parse(dl[0].payload), null, 2);
+    if (dl[0]) $('#payload').textContent = 'X-MX-Signature: ' + dl[0].signature + '\n\n' + JSON.stringify(JSON.parse(dl[0].payload), null, 2);
 
     $('#log').innerHTML = S.events.map((e) => '<li><time>' + time(e.ts) + '</time><span class="src ' + esc(e.source) + '">' + esc(e.source.toUpperCase()) + '</span><span>' + esc(e.message) + '</span></li>').join('');
   }
@@ -40,6 +40,6 @@
   });
   $('#sim-unknown').onclick = async () => { await api('/api/sim/unknown', { method: 'POST', body: { amount: 75 } }); toast('Unknown transfer broadcast'); refresh(); };
   $('#sim-down').onclick = async () => { await api('/api/sim/endpoint', { method: 'POST', body: { down: !S.endpoint_down } }); refresh(); };
-  $('#reset').onclick = async () => { await api('/api/reset', { method: 'POST' }); $('#created').classList.add('hidden'); toast('Demo data reset'); refresh(); };
+  $('#reset').onclick = async () => { await api('/api/reset', { method: 'POST' }); $('#created').classList.add('hidden'); toast('Sample data reset'); refresh(); };
   document.addEventListener('click', async (ev) => { const b = ev.target.closest('[data-retry]'); if (b) { await api('/api/deliveries/' + b.dataset.retry + '/retry', { method: 'POST' }); refresh(); } });
 })();

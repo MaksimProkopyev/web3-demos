@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start all MAXIMUM web3 demos locally.
+# Start all MAXIMUM Web3 Modules locally.
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm install --no-audit --no-fund
 mkdir -p .run

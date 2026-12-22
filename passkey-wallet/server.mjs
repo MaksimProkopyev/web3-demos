@@ -1,4 +1,4 @@
-// Passkey wallet cabinet demo — local backend (Node.js).
+// Passkey Embedded Wallet — backend (Node.js).
 // Real WebAuthn passkeys, simulated test network. No seed phrases, no private keys, no browser wallets.
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -15,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 4182);
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');
-const RP_NAME = 'MAXIMUM Passkey Wallet Demo';
+const RP_NAME = 'MAXIMUM Passkey Embedded Wallet';
 const RP_IDS = (process.env.RP_ID || 'localhost').split(',').map((s) => s.trim()).filter(Boolean);
 const ORIGINS = process.env.ORIGIN ? process.env.ORIGIN.split(',').map((o) => o.trim()).filter(Boolean) : ['http://localhost:' + PORT, 'http://127.0.0.1:' + PORT];
 function rpIdFor(req) {
@@ -53,7 +53,7 @@ function meta(k, v) { run('INSERT INTO meta (k, v) VALUES (?,?) ON CONFLICT(k) D
 function block() { return Number(one("SELECT v FROM meta WHERE k='block'")?.v || 18_420_000); }
 
 // Embedded smart account address: derived from the passkey credential id, so the account is bound to the passkey.
-function deriveAddress(credentialId) { return '0x' + crypto.createHash('sha256').update('maximum-demo-embedded-account:' + credentialId).digest('hex').slice(0, 40); }
+function deriveAddress(credentialId) { return '0x' + crypto.createHash('sha256').update('maximum-embedded-account:' + credentialId).digest('hex').slice(0, 40); }
 
 function newChallenge(kind, challenge, userId = null, payload = null) {
   run('DELETE FROM challenges WHERE created_at < ?', now() - 5 * 60 * 1000);
@@ -89,11 +89,11 @@ function tick() {
 }
 setInterval(tick, BLOCK_MS).unref();
 
-// Demo contacts (fictional) that can send test USDC to the user
+// Sample counterparties that can send test USDC to the user
 const CONTACTS = [
-  { name: 'Demo Faucet', address: '0x' + 'fa'.repeat(20) },
-  { name: 'Acme Studio (demo client)', address: '0x' + 'ac'.repeat(20) },
-  { name: 'Orbit Media (demo client)', address: '0x' + '0b'.repeat(20) },
+  { name: 'Test Faucet', address: '0x' + 'fa'.repeat(20) },
+  { name: 'Acme Studio', address: '0x' + 'ac'.repeat(20) },
+  { name: 'Orbit Media', address: '0x' + '0b'.repeat(20) },
 ];
 
 // ---------- sessions ----------
@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
       const { username } = await readBody(req);
       const name = String(username || '').trim().slice(0, 32);
       if (!/^[\w.@+-]{3,32}$/.test(name)) return sendJson(res, 400, { error: 'Username: 3–32 letters, digits or . _ @ + -' });
-      if (one('SELECT id FROM users WHERE username=?', name)) return sendJson(res, 409, { error: 'This username already exists in the demo. Sign in with its passkey.' });
+      if (one('SELECT id FROM users WHERE username=?', name)) return sendJson(res, 409, { error: 'This username already exists. Sign in with its passkey.' });
       const userId = rid('usr');
       const options = await generateRegistrationOptions({
         rpName: RP_NAME, rpID: rpIdFor(req), userName: name, userDisplayName: name, userID: new TextEncoder().encode(userId),
@@ -177,9 +177,9 @@ const server = http.createServer(async (req, res) => {
         info.credential.id, c.user_id, Buffer.from(info.credential.publicKey), info.credential.counter, JSON.stringify(response.response?.transports || []), info.credentialDeviceType, info.credentialBackedUp ? 1 : 0, now(), now());
       log(c.user_id, 'passkey', 'Passkey registered (' + info.credentialDeviceType + (info.credentialBackedUp ? ', synced' : '') + '). Only the public key is stored.');
       log(c.user_id, 'account', 'Embedded smart account created: ' + address + ' (derived from the passkey, no seed phrase)');
-      // welcome test funds from the demo faucet
+      // welcome test funds from the test faucet
       recordTx({ from: CONTACTS[0].address, to: address, amount: 250e6, kind: 'faucet' });
-      log(c.user_id, 'chain', 'Demo faucet sent 250.00 test USDC to the new account');
+      log(c.user_id, 'chain', 'Test faucet sent 250.00 test USDC to the new account');
       startSession(req, res, c.user_id);
       return sendJson(res, 200, { ok: true });
     }
@@ -251,7 +251,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, tx: t });
     }
 
-    // ----- demo: receive test USDC -----
+    // ----- test mode: receive test USDC -----
     if (p === '/api/receive' && req.method === 'POST') {
       const u = currentUser(req); if (!u) return sendJson(res, 401, { error: 'Not signed in' });
       const { from, amount } = await readBody(req);
@@ -298,4 +298,4 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 400, { error: e.message });
   }
 });
-server.listen(PORT, HOST, () => console.log('Passkey wallet demo: http://' + HOST + ':' + PORT + '/'));
+server.listen(PORT, HOST, () => console.log('Passkey Embedded Wallet: http://' + HOST + ':' + PORT + '/'));

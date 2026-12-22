@@ -1,5 +1,5 @@
-// USDC payment acceptance demo — local backend (Node.js, no framework).
-// Simulated testnet: no real blockchain, no real money. Demo / own project.
+// USDC Payments & Reconciliation — backend (Node.js, no framework).
+// Simulated testnet: no real blockchain, no real money. Open-source module by MAXIMUM.
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ const USDC_CONTRACT = '0x036CbD53842c5426634e7929541eC2318f3dCF7e'; // real Base
 const REQUIRED_CONF = 3;
 const BLOCK_MS = 2000;
 const INVOICE_TTL_MS = 30 * 60 * 1000;
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'whsec_demo_' + crypto.createHash('sha256').update('maximum-demo').digest('hex').slice(0, 24);
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'whsec_test_' + crypto.createHash('sha256').update('maximum-web3').digest('hex').slice(0, 24);
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
@@ -70,7 +70,7 @@ function createInvoice({ customer, description, amount }) {
   const id = rid('in');
   const address = hex(20); // unique deposit address per invoice
   run('INSERT INTO invoices (id, number, customer, description, amount, address, status, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?)',
-    id, nextNumber(), String(customer || 'Demo customer').slice(0, 80), String(description || '').slice(0, 140), micro, address, 'pending', now(), now() + INVOICE_TTL_MS);
+    id, nextNumber(), String(customer || 'Sample customer').slice(0, 80), String(description || '').slice(0, 140), micro, address, 'pending', now(), now() + INVOICE_TTL_MS);
   const inv = one('SELECT * FROM invoices WHERE id=?', id);
   log('merchant', `Invoice ${inv.number} created: ${usdc(micro)} USDC for "${inv.customer}", deposit address ${address.slice(0, 10)}…`);
   return inv;
@@ -135,7 +135,7 @@ function deliver(id) {
   const attempt = d.attempt + 1;
   const body = d.payload;
   const req = http.request({ host: HOST, port: PORT, path: '/api/webhooks/merchant', method: 'POST',
-    headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), 'x-demo-signature': d.signature, 'x-demo-event-id': d.event_id, 'x-demo-attempt': String(attempt) } }, (res) => {
+    headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), 'x-mx-signature': d.signature, 'x-mx-event-id': d.event_id, 'x-mx-attempt': String(attempt) } }, (res) => {
     let buf = ''; res.on('data', (c) => (buf += c));
     res.on('end', () => {
       let verified = null; try { verified = JSON.parse(buf).verified ? 1 : 0; } catch (e) {}
@@ -156,7 +156,7 @@ function deliver(id) {
 
 function handleMerchantWebhook(req, res, raw) {
   if (endpointDown()) { res.writeHead(503, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ error: 'merchant endpoint unavailable (simulated outage)' })); }
-  const sig = String(req.headers['x-demo-signature'] || '');
+  const sig = String(req.headers['x-mx-signature'] || '');
   const expected = sign(raw);
   const ok = sig.length === expected.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
   res.writeHead(ok ? 200 : 401, { 'content-type': 'application/json' });
@@ -205,17 +205,17 @@ function tick() {
 }
 setInterval(tick, BLOCK_MS).unref();
 
-// ---------- demo data ----------
-function resetDemo() {
+// ---------- sample data ----------
+function resetSampleData() {
   db.exec('DELETE FROM invoices; DELETE FROM transfers; DELETE FROM deliveries; DELETE FROM events;');
   meta('block', 18_420_000); meta('endpoint_down', 0); meta('inv_seq', 1000);
-  const a = createInvoice({ customer: 'Acme Studio (demo)', description: 'Design sprint, December', amount: 250 });
-  const b = createInvoice({ customer: 'Northwind Labs (demo)', description: 'API integration, milestone 1', amount: 1200 });
-  const c = createInvoice({ customer: 'Orbit Media (demo)', description: 'Monthly retainer', amount: 480 });
+  const a = createInvoice({ customer: 'Acme Studio', description: 'Design sprint, December', amount: 250 });
+  const b = createInvoice({ customer: 'Northwind Labs', description: 'API integration, milestone 1', amount: 1200 });
+  const c = createInvoice({ customer: 'Orbit Media', description: 'Monthly retainer', amount: 480 });
   simulateTransfer({ invoiceId: a.id, amount: 250, scenario: 'exact' });
   simulateTransfer({ invoiceId: b.id, amount: 1000, scenario: 'under' });
   setTimeout(() => simulateTransfer({ to: hex(20), amount: 75, scenario: 'unknown' }), 500);
-  log('system', 'Demo data reset: 3 sample invoices, simulated payments started');
+  log('system', 'Sample data reset: 3 sample invoices, simulated payments started');
   return { a, b, c };
 }
 
@@ -306,7 +306,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { endpoint_down: endpointDown() });
     }
     if ((m = p.match(/^\/api\/deliveries\/([a-z0-9_]+)\/retry$/)) && req.method === 'POST') { deliver(m[1]); return sendJson(res, 202, { ok: true }); }
-    if (p === '/api/reset' && req.method === 'POST') { resetDemo(); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/reset' && req.method === 'POST') { resetSampleData(); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/export.csv' && req.method === 'GET') {
       const rows = [['invoice', 'customer', 'amount_usdc', 'received_usdc', 'status', 'deposit_address', 'tx_hashes', 'created_at']];
       for (const i of q('SELECT * FROM invoices ORDER BY created_at')) {
@@ -328,4 +328,4 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 400, { error: e.message });
   }
 });
-server.listen(PORT, HOST, () => { if (!one('SELECT COUNT(*) AS n FROM invoices').n) resetDemo(); console.log('USDC payments demo: http://' + HOST + ':' + PORT + '/dashboard'); });
+server.listen(PORT, HOST, () => { if (!one('SELECT COUNT(*) AS n FROM invoices').n) resetSampleData(); console.log('USDC Payments & Reconciliation: http://' + HOST + ':' + PORT + '/dashboard'); });

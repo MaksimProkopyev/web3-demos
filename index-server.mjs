@@ -1,4 +1,4 @@
-// Tiny static server for the web3 demos index page.
+// Tiny static server for the MAXIMUM Web3 Modules index page.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

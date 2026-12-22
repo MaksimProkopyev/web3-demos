@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Web3 demos — MAXIMUM</title><meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/demo.css"/></head>
+<title>MAXIMUM Web3 Modules</title><meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/modules.css"/></head>
 <body><div class="topline"></div>
-<header class="top"><div class="container top-in"><a class="brand" href="/"><span aria-hidden="true" class="brand-mark"><svg fill="none" viewBox="0 0 46 42"><path d="M4 34V8L16 22L28 8V34" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5"></path><path d="M28 8H42V22" stroke="currentColor" stroke-width="5"></path><path d="M42 8L27 23" stroke="currentColor" stroke-width="5"></path></svg></span><span>MAXIMUM<span class="dot">.</span></span></a><div class="top-nav"><span class="badge">DEMO / OWN PROJECT</span></div></div></header>
+<header class="top"><div class="container top-in"><a class="brand" href="/"><span aria-hidden="true" class="brand-mark"><svg fill="none" viewBox="0 0 46 42"><path d="M4 34V8L16 22L28 8V34" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5"></path><path d="M28 8H42V22" stroke="currentColor" stroke-width="5"></path><path d="M42 8L27 23" stroke="currentColor" stroke-width="5"></path></svg></span><span>MAXIMUM<span class="dot">.</span></span></a><div class="top-nav"><span class="badge">OPEN SOURCE</span></div></div></header>
 <main><div class="container">
-<p class="kicker">✳ WEB3 · WORKING DEMOS</p>
-<h1>Web3 demos.<br/><span>Click through and see.</span></h1>
-<p class="lead">Small working backends built by MAXIMUM as own projects: stablecoin payment acceptance with webhooks and reconciliation, and a client cabinet with passkey sign-in and an embedded wallet. Test networks are simulated, no real funds are moved.</p>
+<p class="kicker">✳ OPEN-SOURCE MODULES BY MAXIMUM</p>
+<h1>MAXIMUM Web3 Modules.<br/><span>Open-source backend and wallet modules.</span></h1>
+<p class="lead">Working open-source modules built by MAXIMUM: USDC payments with signed webhooks and reconciliation, and a client cabinet with passkey sign-in and an embedded wallet. On-chain transfers run in test mode on a Base Sepolia testnet simulation; no real funds are moved.</p>
 <div class="cards">
- <div class="card"><span class="badge" style="align-self:flex-start">STABLECOIN PAYMENTS</span><h2>USDC payment acceptance</h2><p>Invoices and payment links with QR codes, a simulated test network, HMAC-signed webhooks with retries, and a reconciliation dashboard.</p><ul><li>Unique deposit address per invoice</li><li>Signed webhooks, retries on outage</li><li>Paid, underpaid, overpaid, late, duplicate, unmatched</li><li>CSV export for accounting</li></ul><div class="sp"></div><a class="btn primary" id="l1" href="http://localhost:4181/dashboard">Open dashboard ↗</a></div>
- <div class="card"><span class="badge" style="align-self:flex-start">WALLETS · PASSKEYS</span><h2>Passkey wallet cabinet</h2><p>Account creation and sign-in with a real WebAuthn passkey, an embedded smart account bound to the passkey, transfers approved with the passkey.</p><ul><li>No seed phrase, no private key stored</li><li>Only public keys on the server</li><li>Balance, history, passkeys, security log</li></ul><div class="sp"></div><a class="btn primary" id="l2" href="http://localhost:4182/">Open cabinet ↗</a></div>
+ <div class="card"><span class="badge" style="align-self:flex-start">STABLECOIN PAYMENTS</span><h2>USDC Payments &amp; Reconciliation</h2><p>Non-custodial USDC invoicing and payment links with QR codes, HMAC-signed webhooks with retries, and reconciliation with CSV export.</p><ul><li>Unique deposit address per invoice</li><li>Signed webhooks, retries on outage</li><li>Paid, underpaid, overpaid, late, duplicate, unmatched</li><li>CSV export for accounting</li></ul><div class="sp"></div><a class="btn primary" id="l1" href="http://localhost:4181/dashboard">Open dashboard ↗</a></div>
+ <div class="card"><span class="badge" style="align-self:flex-start">WALLETS · PASSKEYS</span><h2>Passkey Embedded Wallet</h2><p>Seedless cabinet: account creation and sign-in with a WebAuthn passkey, an embedded account bound to the passkey, and transfers approved with device-key or biometric signing.</p><ul><li>No seed phrase, no private key stored</li><li>Only public keys on the server</li><li>Balance, history, passkeys, security log</li></ul><div class="sp"></div><a class="btn primary" id="l2" href="http://localhost:4182/">Open cabinet ↗</a></div>
 </div>
 </div>
 </div></main>
-<footer><div class="container foot-in"><span>© 2026 MAXIMUM · DEMO / OWN PROJECT</span><span>ALL DATA IN THESE DEMOS IS FICTIONAL</span></div></footer>
+<footer><div class="container foot-in"><span>© 2026 MAXIMUM · OPEN-SOURCE WEB3 MODULES</span><span>TEST MODE · BASE SEPOLIA TESTNET SIMULATION</span></div></footer>
 </body></html>

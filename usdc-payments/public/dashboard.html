@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>USDC payments: invoices, webhooks, reconciliation — MAXIMUM demo</title>
-<meta name="description" content="Demo / own project by MAXIMUM: accept USDC with payment links, signed webhooks and a reconciliation dashboard."/>
-<meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/demo.css"/></head>
+<title>USDC Payments &amp; Reconciliation — MAXIMUM</title>
+<meta name="description" content="Open-source module by MAXIMUM: accept USDC with payment links, signed webhooks and a reconciliation dashboard."/>
+<meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/modules.css"/></head>
 <body>
 <div class="topline"></div>
 <header class="top"><div class="container top-in"><a class="brand" href="/dashboard"><span aria-hidden="true" class="brand-mark"><svg fill="none" viewBox="0 0 46 42"><path d="M4 34V8L16 22L28 8V34" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5"></path><path d="M28 8H42V22" stroke="currentColor" stroke-width="5"></path><path d="M42 8L27 23" stroke="currentColor" stroke-width="5"></path></svg></span><span>MAXIMUM<span class="dot">.</span></span></a>
-<div class="top-nav"><span class="badge">DEMO / OWN PROJECT</span><span class="badge net" id="net">BASE SEPOLIA (SIMULATED)</span><a class="navlink" href="/dashboard">MERCHANT DASHBOARD</a></div></div></header>
+<div class="top-nav"><span class="badge">OPEN SOURCE</span><span class="badge net" id="net">BASE SEPOLIA (SIMULATED)</span><a class="navlink" href="/dashboard">MERCHANT DASHBOARD</a></div></div></header>
 <main><div class="container">
-<p class="kicker">✳ WEB3 · STABLECOIN PAYMENTS · DEMO</p>
-<h1>USDC invoices. Signed webhooks.<br/><span>Payments reconciled automatically.</span></h1>
+<p class="kicker">✳ WEB3 · STABLECOIN PAYMENTS · OPEN SOURCE</p>
+<h1>USDC Payments &amp; Reconciliation.<br/>Signed webhooks.<br/><span>Payments reconciled automatically.</span></h1>
 <p class="lead">Create an invoice and share its payment link. A simulated test network sends the transfer, the backend confirms it, delivers an HMAC-signed webhook to the merchant endpoint and matches the money to the invoice: paid, underpaid, overpaid, late, duplicate or unmatched.</p>
 <ol class="steps"><li><strong>Invoice</strong>Merchant creates an invoice, a unique deposit address is issued</li><li><strong>Payment link</strong>Customer opens the link or scans the QR code</li><li><strong>On-chain transfer</strong>Test network detects the USDC transfer</li><li><strong>Webhook</strong>Signed event delivered, retried if the endpoint is down</li><li><strong>Reconciliation</strong>Transfer matched to the invoice, exceptions flagged</li></ol>
 
@@ -17,20 +17,20 @@
 
 <div class="grid g3" style="margin-bottom:18px;align-items:start">
 <section class="panel"><div class="ph"><h3>New invoice</h3><span class="sub">USDC</span></div>
-   <form id="newinv"><label for="customer">Customer</label><input id="customer" name="customer" placeholder="Customer name" value="Demo customer"/>
+   <form id="newinv"><label for="customer">Customer</label><input id="customer" name="customer" placeholder="Customer name" value="Sample customer"/>
    <label for="description">Description</label><input id="description" name="description" placeholder="What is being paid for" value="Development milestone"/>
    <label for="amount">Amount, USDC</label><input id="amount" name="amount" type="number" step="0.01" min="0.01" value="150"/>
    <div style="margin-top:14px"><button class="primary" type="submit" style="width:100%">Create invoice and payment link</button></div></form>
    <div id="created" class="hidden" style="margin-top:14px"><div class="note" style="margin-top:0">PAYMENT LINK</div><div class="row"><input id="paylink" readonly/><a class="btn small" id="openpay" target="_blank" rel="noopener">Open ↗</a></div></div>
   </section>
-<section class="panel"><div class="ph"><h3>Test network simulator</h3><span class="sub">NO REAL MONEY</span></div>
+<section class="panel"><div class="ph"><h3>Test mode · Base Sepolia testnet</h3><span class="sub">NO REAL MONEY</span></div>
    <p class="muted" style="font-size:13px;margin:0 0 10px">Payments are simulated locally: no blockchain calls, no funds. Open a payment link to try exact, partial and over-payments as a customer.</p>
    <div class="grid" style="gap:8px">
     <button type="button" id="sim-unknown">Simulate transfer to an unknown address</button>
     <button type="button" id="sim-down">Make merchant endpoint fail (test retries)</button>
-    <button type="button" class="danger" id="reset">Reset demo data</button>
+    <button type="button" class="danger" id="reset">Reset sample data</button>
    </div>
-   <div class="note">WEBHOOK SECRET (DEMO)</div><div class="mono" id="secret" style="word-break:break-all">—</div>
+   <div class="note">WEBHOOK SIGNING SECRET (TEST MODE)</div><div class="mono" id="secret" style="word-break:break-all">—</div>
   </section>
 <section class="panel"><div class="ph"><h3>Event log</h3><span class="sub">ALL SYSTEMS</span></div><ul class="log" id="log" style="max-height:330px"></ul></section>
 </div>
@@ -48,9 +48,9 @@
   </section>
 </div>
 </div>
-<p class="note">Demo / own project by MAXIMUM. Sample customers are fictional. In a real project the simulator is replaced by an RPC provider or indexer on Base, Ethereum, Polygon or Solana.</p>
+<p class="note">Open-source module by MAXIMUM · https://maximumstudio.dev. Test mode: transfers come from a Base Sepolia testnet simulation; in production this is replaced by an RPC provider or indexer on Base, Ethereum, Polygon or Solana.</p>
 </div></main>
-<footer><div class="container foot-in"><span>© 2026 MAXIMUM · DEMO / OWN PROJECT</span><span>ALL DATA IN THIS DEMO IS FICTIONAL</span></div></footer>
+<footer><div class="container foot-in"><span>© 2026 MAXIMUM · OPEN-SOURCE WEB3 MODULES</span><span>TEST MODE · NO REAL FUNDS ARE MOVED</span></div></footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="/shared/demo.js"></script><script src="/public/dashboard.js"></script>
+<script src="/shared/modules.js"></script><script src="/public/dashboard.js"></script>
 </body></html>
