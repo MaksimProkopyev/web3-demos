@@ -18,14 +18,14 @@ Requirements: **Node.js 22.13 or newer** (the demos use the built-in `node:sqlit
 ```bash
 git clone https://github.com/MaksimProkopyev/web3-demos.git
 cd web3-demos
-./start.sh        # installs dependencies on first run and starts the demos
+bash start.sh       # installs dependencies on first run and starts the demos
 ```
 
 - Index page: http://localhost:4180/
 - USDC payment acceptance: http://localhost:4181/dashboard
 - Passkey wallet cabinet: http://localhost:4182/ — open it via `localhost`, not an IP address, because browsers allow passkeys only on `localhost` or HTTPS.
 
-Stop everything with `./stop.sh`.
+Stop everything with `bash stop.sh`.
 
 Each demo can also be started on its own:
 
