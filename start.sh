@@ -10,4 +10,4 @@ sleep 1
 echo "Index:            http://localhost:4180/"
 echo "USDC payments:    http://localhost:4181/dashboard"
 echo "Passkey wallet:   http://localhost:4182/   (open via localhost, passkeys need it)"
-echo "Stop: ./stop.sh"
+echo "Stop: bash stop.sh"
