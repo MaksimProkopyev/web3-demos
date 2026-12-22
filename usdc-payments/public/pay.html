@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Pay invoice in USDC — MAXIMUM demo</title><meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/demo.css"/></head>
+<body>
+<div class="topline"></div>
+<header class="top"><div class="container top-in"><a class="brand" href="/dashboard"><span aria-hidden="true" class="brand-mark"><svg fill="none" viewBox="0 0 46 42"><path d="M4 34V8L16 22L28 8V34" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5"></path><path d="M28 8H42V22" stroke="currentColor" stroke-width="5"></path><path d="M42 8L27 23" stroke="currentColor" stroke-width="5"></path></svg></span><span>MAXIMUM<span class="dot">.</span></span></a>
+<div class="top-nav"><span class="badge">DEMO / OWN PROJECT</span><span class="badge net">BASE SEPOLIA (SIMULATED)</span><a class="navlink" href="/dashboard">MERCHANT DASHBOARD</a></div></div></header>
+<main><div class="container">
+<div class="checkout">
+ <section class="panel">
+  <p class="kicker" id="num">INVOICE</p>
+  <div class="amount"><span id="amt">—</span><small>USDC</small></div>
+  <dl class="kv"><dt>Pay to</dt><dd id="cust">MAXIMUM Demo Store</dd><dt>For</dt><dd id="desc">—</dd><dt>Customer</dt><dd id="customer">—</dd><dt>Network</dt><dd id="network">—</dd><dt>USDC contract</dt><dd class="mono" id="contract">—</dd><dt>Expires</dt><dd id="exp">—</dd></dl>
+  <div style="margin-top:18px" class="big-status" id="statusline"><span class="st pending" id="st">pending</span><span id="sttext">Waiting for payment</span></div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="muted" style="font-size:13px" id="conf">0 confirmations</div>
+  <div id="txs" style="margin-top:12px"></div>
+ </section>
+ <section class="panel">
+  <div class="ph"><h3>Send USDC to this address</h3><span class="sub">UNIQUE PER INVOICE</span></div>
+  <div style="text-align:center"><div class="qr" id="qr"></div><div class="muted" style="font-size:12px;margin-top:6px">QR code opens this payment page</div></div>
+  <label>Deposit address</label><div class="row"><input id="addr" class="mono" readonly/><button class="small" type="button" id="copy" style="flex:0">Copy</button></div>
+  <div class="sim"><h3>Test network simulator</h3><p>No real wallet and no real money. Choose how the customer pays to see how the backend reconciles it.</p>
+   <div class="row" style="margin-bottom:8px"><button type="button" class="primary" data-sim="exact">Pay exact amount</button><button type="button" data-sim="under">Pay 80% (underpaid)</button></div>
+   <div class="row"><button type="button" data-sim="over">Pay 110% (overpaid)</button><button type="button" data-sim="rest" id="rest" class="hidden">Pay the remaining balance</button></div>
+  </div>
+ </section>
+</div>
+<p class="note" style="text-align:center">Demo / own project by MAXIMUM. The test network is simulated locally.</p>
+</div></main>
+<footer><div class="container foot-in"><span>© 2026 MAXIMUM · DEMO / OWN PROJECT</span><span>NO REAL FUNDS ARE MOVED</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="/shared/demo.js"></script><script src="/public/pay.js"></script>
+</body></html>

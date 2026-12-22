@@ -1,0 +1,21 @@
+{
+  "name": "maximum-web3-demos",
+  "version": "1.0.0",
+  "description": "Demo / Own Project - MAXIMUM (https://maximumstudio.dev): web3 demos",
+  "scripts": {
+    "start": "./start.sh",
+    "stop": "./stop.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@simplewebauthn/browser": "^13.3.0",
+    "@simplewebauthn/server": "^13.3.3",
+    "qrcode-generator": "^2.0.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

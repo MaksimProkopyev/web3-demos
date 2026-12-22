@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Passkey wallet cabinet — MAXIMUM demo</title>
+<meta name="description" content="Demo / own project by MAXIMUM: a client cabinet with passkey sign-in and an embedded smart account on a simulated test network."/>
+<meta name="theme-color" content="#0a0d14"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="stylesheet" href="/shared/demo.css"/></head>
+<body>
+<div class="topline"></div>
+<header class="top"><div class="container top-in"><a class="brand" href="/"><span aria-hidden="true" class="brand-mark"><svg fill="none" viewBox="0 0 46 42"><path d="M4 34V8L16 22L28 8V34" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="5"></path><path d="M28 8H42V22" stroke="currentColor" stroke-width="5"></path><path d="M42 8L27 23" stroke="currentColor" stroke-width="5"></path></svg></span><span>MAXIMUM<span class="dot">.</span></span></a>
+<div class="top-nav"><span class="badge">DEMO / OWN PROJECT</span><span class="badge net">BASE SEPOLIA (SIMULATED)</span><span class="pill hidden" id="who"></span><button class="small hidden" id="logout" type="button">Sign out</button></div></div></header>
+<main><div class="container">
+<p class="kicker">✳ WEB3 · WALLETS · PASSKEYS · DEMO</p>
+<h1>Client cabinet with a passkey.<br/><span>Embedded wallet, no seed phrase.</span></h1>
+<p class="lead">Create an account with a passkey (Face ID, Touch ID, Windows Hello or a security key). The backend verifies the passkey and creates an embedded smart account bound to it. Every outgoing transfer needs a fresh passkey approval. No browser extension, no seed phrase, no private key stored anywhere.</p>
+<ol class="steps"><li><strong>Passkey</strong>Browser creates a passkey, the private key never leaves the device</li><li><strong>Verification</strong>Server verifies the registration and stores only the public key</li><li><strong>Embedded account</strong>Smart account address derived from the passkey</li><li><strong>Approval</strong>Each transfer is approved with the passkey</li><li><strong>Cabinet</strong>Balance, history, passkeys and security log</li></ol>
+
+<section id="auth" class="panel auth">
+ <div class="tabs"><button type="button" id="tab-reg" class="on">Create account</button><button type="button" id="tab-login">Sign in</button></div>
+ <div id="pane-reg"><label for="username">Username or email</label><input id="username" autocomplete="username webauthn" placeholder="e.g. alex.demo" value="alex.demo"/>
+  <div style="margin-top:14px"><button class="primary" id="btn-reg" type="button" style="width:100%">Create account with a passkey</button></div>
+  <p class="muted" style="font-size:12.5px">The browser will ask to create a passkey. A new account receives 250 test USDC from the demo faucet.</p></div>
+ <div id="pane-login" class="hidden"><p class="muted" style="font-size:13.5px">Sign in with the passkey saved for this demo. No password, no username.</p>
+  <button class="primary" id="btn-login" type="button" style="width:100%">Sign in with a passkey</button></div>
+ <p class="note" id="auth-msg"></p>
+ <p class="note">Use <span class="mono">http://localhost:4182</span>: browsers allow passkeys only on localhost or HTTPS.</p>
+</section>
+
+<section id="cab" class="hidden">
+ <div class="cab">
+  <div class="grid" style="align-content:start">
+   <div class="balance-card"><div class="lbl">EMBEDDED SMART ACCOUNT · TEST USDC</div><div class="bal"><span id="bal">0.00</span> <small style="font-size:18px;color:#b9d7c4">USDC</small></div>
+    <div class="addr" id="addr"></div><div class="lbl" id="pending" style="margin-top:6px"></div></div>
+   <div class="grid g2">
+    <section class="panel"><div class="ph"><h3>Send USDC</h3><span class="sub">PASSKEY APPROVAL</span></div>
+     <label for="to">Recipient address</label><input id="to" class="mono" placeholder="0x…"/>
+     <div class="row" style="margin-top:6px" id="contacts"></div>
+     <label for="amt">Amount, USDC</label><input id="amt" type="number" step="0.01" min="0.01" value="25"/>
+     <div style="margin-top:14px"><button class="primary" id="btn-send" type="button" style="width:100%">Review and approve with passkey</button></div>
+     <p class="note" id="send-msg"></p></section>
+    <section class="panel"><div class="ph"><h3>Receive test USDC</h3><span class="sub">SIMULATOR</span></div>
+     <label for="from">From (demo contact)</label><select id="from"></select>
+     <label for="ramt">Amount, USDC</label><input id="ramt" type="number" step="0.01" min="0.01" value="100"/>
+     <div style="margin-top:14px"><button id="btn-recv" type="button" style="width:100%">Simulate incoming transfer</button></div>
+     <p class="muted" style="font-size:12.5px">Incoming funds are credited after 2 confirmations on the simulated test network.</p></section>
+   </div>
+   <section class="panel"><div class="ph"><h3><span class="dot-live"></span>Transaction history</h3><span class="sub" id="blk">BLOCK —</span></div>
+    <div style="overflow:auto"><table id="txs"><thead><tr><th>Tx</th><th>Type</th><th>Counterparty</th><th class="num">Amount</th><th>Status</th><th>Approved by</th></tr></thead><tbody></tbody></table></div></section>
+  </div>
+  <div class="grid" style="align-content:start">
+   <section class="panel"><div class="ph"><h3>Security · passkeys</h3><span class="sub">PUBLIC KEYS ONLY</span></div>
+    <table id="keys"><thead><tr><th>Passkey</th><th>Type</th><th>Sign count</th><th>Last used</th></tr></thead><tbody></tbody></table>
+    <div style="margin-top:12px"><button type="button" class="small" id="btn-addkey">Add another passkey</button></div>
+    <ul class="muted" style="font-size:12.5px;padding-left:18px;margin:12px 0 0"><li>No seed phrase and no private key on the server</li><li>Sign-in and transfer approval require user verification</li><li>Challenges are single-use and bound to this site (localhost)</li></ul></section>
+   <section class="panel"><div class="ph"><h3>Security and event log</h3><span class="sub">ACCOUNT</span></div><ul class="log" id="log"></ul></section>
+  </div>
+ </div>
+</section>
+<p class="note">Demo / own project by MAXIMUM. Passkey checks are real (WebAuthn); the blockchain and balances are simulated. No real wallet is connected.</p>
+</div></main>
+<footer><div class="container foot-in"><span>© 2026 MAXIMUM · DEMO / OWN PROJECT</span><span>ALL DATA IN THIS DEMO IS FICTIONAL</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(5,7,11,.7);display:grid;place-items:center;z-index:40"><div class="panel" style="max-width:420px;width:92%"><div class="ph"><h3>Approve transfer</h3><span class="sub">PASSKEY</span></div><dl class="kv"><dt>Amount</dt><dd id="m-amt"></dd><dt>To</dt><dd class="mono" id="m-to"></dd><dt>Network</dt><dd>Base Sepolia (simulated)</dd></dl><p class="muted" style="font-size:13px">Confirm with your passkey to authorise this transfer.</p><div class="row"><button type="button" id="m-cancel">Cancel</button><button type="button" class="primary" id="m-ok">Approve with passkey</button></div></div></div>
+<script src="/vendor/simplewebauthn.js"></script><script src="/shared/demo.js"></script><script src="/public/app.js"></script>
+</body></html>
