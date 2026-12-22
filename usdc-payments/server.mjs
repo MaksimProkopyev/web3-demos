@@ -9,7 +9,9 @@ import { DatabaseSync } from 'node:sqlite';
 import qrcode from 'qrcode-generator';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 4181);
+const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 const DATA_DIR = path.join(__dirname, 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(path.join(DATA_DIR, 'payments.db'));
@@ -132,7 +134,7 @@ function deliver(id) {
   if (!d) return;
   const attempt = d.attempt + 1;
   const body = d.payload;
-  const req = http.request({ host: '127.0.0.1', port: PORT, path: '/api/webhooks/merchant', method: 'POST',
+  const req = http.request({ host: HOST, port: PORT, path: '/api/webhooks/merchant', method: 'POST',
     headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body), 'x-demo-signature': d.signature, 'x-demo-event-id': d.event_id, 'x-demo-attempt': String(attempt) } }, (res) => {
     let buf = ''; res.on('data', (c) => (buf += c));
     res.on('end', () => {
@@ -228,7 +230,21 @@ function serveFile(res, file) {
   fs.createReadStream(file).pipe(res);
 }
 function qrSvg(text) { const qr = qrcode(0, 'M'); qr.addData(text); qr.make(); return qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true }); }
-function baseUrl(req) { return 'http://' + (req.headers.host || 'localhost:' + PORT); }
+function serveHtml(res, file) {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end('Not found'); }
+  let html = fs.readFileSync(file, 'utf8');
+  if (BASE_PATH) {
+    html = html.replace('</head>', '<script>window.BASE_PATH=' + JSON.stringify(BASE_PATH) + ';</script></head>')
+      .replace(/(href|src)="\/(favicon\.svg|shared\/|public\/|dashboard|api\/)/g, '$1="' + BASE_PATH + '/$2');
+  }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+  res.end(html);
+}
+function baseUrl(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || ('localhost:' + PORT)).split(',')[0].trim();
+  return proto + '://' + host + BASE_PATH;
+}
 
 function state() {
   return {
@@ -303,13 +319,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/webhooks/merchant' && req.method === 'POST') return handleMerchantWebhook(req, res, await readBody(req));
 
-    if (p === '/' ) { res.writeHead(302, { location: '/dashboard' }); return res.end(); }
-    if (p === '/dashboard') return serveFile(res, path.join(__dirname, 'public', 'dashboard.html'));
-    if (/^\/pay\/[a-z0-9_]+$/.test(p)) return serveFile(res, path.join(__dirname, 'public', 'pay.html'));
+    if (p === '/' ) { res.writeHead(302, { location: (BASE_PATH || '') + '/dashboard' }); return res.end(); }
+    if (p === '/dashboard') return serveHtml(res, path.join(__dirname, 'public', 'dashboard.html'));
+    if (/^\/pay\/[a-z0-9_]+$/.test(p)) return serveHtml(res, path.join(__dirname, 'public', 'pay.html'));
     if (p.startsWith('/public/')) return serveFile(res, path.join(__dirname, 'public', path.basename(p)));
     res.writeHead(404); res.end('Not found');
   } catch (e) {
     sendJson(res, 400, { error: e.message });
   }
 });
-server.listen(PORT, '127.0.0.1', () => { if (!one('SELECT COUNT(*) AS n FROM invoices').n) resetDemo(); console.log('USDC payments demo: http://localhost:' + PORT + '/dashboard'); });
+server.listen(PORT, HOST, () => { if (!one('SELECT COUNT(*) AS n FROM invoices').n) resetDemo(); console.log('USDC payments demo: http://' + HOST + ':' + PORT + '/dashboard'); });

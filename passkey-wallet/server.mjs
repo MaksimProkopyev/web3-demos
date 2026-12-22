@@ -12,10 +12,17 @@ import {
 } from '@simplewebauthn/server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 4182);
+const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 const RP_NAME = 'MAXIMUM Passkey Wallet Demo';
-const RP_ID = process.env.RP_ID || 'localhost';
-const ORIGINS = process.env.ORIGIN ? process.env.ORIGIN.split(',').map((o) => o.trim()) : ['http://localhost:' + PORT, 'http://127.0.0.1:' + PORT];
+const RP_IDS = (process.env.RP_ID || 'localhost').split(',').map((s) => s.trim()).filter(Boolean);
+const ORIGINS = process.env.ORIGIN ? process.env.ORIGIN.split(',').map((o) => o.trim()).filter(Boolean) : ['http://localhost:' + PORT, 'http://127.0.0.1:' + PORT];
+function rpIdFor(req) {
+  const h = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().split(':')[0].toLowerCase();
+  return RP_IDS.includes(h) ? h : RP_IDS[0];
+}
+function isHttps(req) { return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https'; }
 const NETWORK = 'Base Sepolia (simulated)';
 const BLOCK_MS = 2000;
 const REQUIRED_CONF = 2;
@@ -97,10 +104,10 @@ function currentUser(req) {
   const s = one('SELECT * FROM sessions WHERE id=? AND expires_at > ?', sid, now());
   return s ? one('SELECT * FROM users WHERE id=?', s.user_id) : null;
 }
-function startSession(res, userId) {
+function startSession(req, res, userId) {
   const sid = crypto.randomBytes(24).toString('base64url');
   run('INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?,?,?,?)', sid, userId, now(), now() + 12 * 3600 * 1000);
-  res.setHeader('set-cookie', 'mx_session=' + sid + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200');
+  res.setHeader('set-cookie', 'mx_session=' + sid + '; HttpOnly; SameSite=Lax; Path=' + (BASE_PATH || '/') + '; Max-Age=43200' + (isHttps(req) ? '; Secure' : ''));
 }
 
 // ---------- http helpers ----------
@@ -108,6 +115,18 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 function sendJson(res, code, obj) { const h = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }; const sc = res.getHeader('set-cookie'); if (sc) h['set-cookie'] = sc; res.writeHead(code, h); res.end(JSON.stringify(obj)); }
 function readBody(req) { return new Promise((resolve, reject) => { let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e6) reject(new Error('too large')); }); req.on('end', () => { try { resolve(b ? JSON.parse(b) : {}); } catch (e) { reject(new Error('Bad JSON')); } }); req.on('error', reject); }); }
 function serveFile(res, file) { if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end('Not found'); } res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }); fs.createReadStream(file).pipe(res); }
+function serveHtml(res, file) {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end('Not found'); }
+  let html = fs.readFileSync(file, 'utf8');
+  if (BASE_PATH) {
+    html = html.replace('</head>', '<script>window.BASE_PATH=' + JSON.stringify(BASE_PATH) + ';</script></head>')
+      .replace(/(href|src)="\/(favicon\.svg|shared\/|vendor\/|public\/)/g, '$1="' + BASE_PATH + '/$2')
+      .replace('<a class="brand" href="/">', '<a class="brand" href="' + BASE_PATH + '/">')
+      .replace('<p class="note">Use <span class="mono">http://localhost:4182</span>: browsers allow passkeys only on localhost or HTTPS.</p>', '<p class="note">Passkeys require HTTPS (or localhost). Your browser verifies the domain before signing.</p>');
+  }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+  res.end(html);
+}
 const credView = (c) => ({ id: c.id, short_id: c.id.slice(0, 10) + '…', device_type: c.device_type, backed_up: !!c.backed_up, counter: c.counter, created_at: c.created_at, last_used_at: c.last_used_at, transports: JSON.parse(c.transports || '[]') });
 
 function cabinet(user) {
@@ -138,7 +157,7 @@ const server = http.createServer(async (req, res) => {
       if (one('SELECT id FROM users WHERE username=?', name)) return sendJson(res, 409, { error: 'This username already exists in the demo. Sign in with its passkey.' });
       const userId = rid('usr');
       const options = await generateRegistrationOptions({
-        rpName: RP_NAME, rpID: RP_ID, userName: name, userDisplayName: name, userID: new TextEncoder().encode(userId),
+        rpName: RP_NAME, rpID: rpIdFor(req), userName: name, userDisplayName: name, userID: new TextEncoder().encode(userId),
         attestationType: 'none', authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
       });
       const ch = newChallenge('register', options.challenge, userId, { username: name });
@@ -148,7 +167,7 @@ const server = http.createServer(async (req, res) => {
       const { challenge_id, response } = await readBody(req);
       const c = takeChallenge(challenge_id, 'register');
       if (!c) return sendJson(res, 400, { error: 'Registration challenge expired, try again' });
-      const v = await verifyRegistrationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: RP_ID, requireUserVerification: true });
+      const v = await verifyRegistrationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: rpIdFor(req), requireUserVerification: true });
       if (!v.verified) return sendJson(res, 400, { error: 'Passkey could not be verified' });
       const info = v.registrationInfo;
       const { username } = JSON.parse(c.payload);
@@ -161,13 +180,13 @@ const server = http.createServer(async (req, res) => {
       // welcome test funds from the demo faucet
       recordTx({ from: CONTACTS[0].address, to: address, amount: 250e6, kind: 'faucet' });
       log(c.user_id, 'chain', 'Demo faucet sent 250.00 test USDC to the new account');
-      startSession(res, c.user_id);
+      startSession(req, res, c.user_id);
       return sendJson(res, 200, { ok: true });
     }
 
     // ----- sign in (discoverable passkey, no username needed) -----
     if (p === '/api/login/options' && req.method === 'POST') {
-      const options = await generateAuthenticationOptions({ rpID: RP_ID, userVerification: 'required' });
+      const options = await generateAuthenticationOptions({ rpID: rpIdFor(req), userVerification: 'required' });
       return sendJson(res, 200, { options, challenge_id: newChallenge('login', options.challenge) });
     }
     if (p === '/api/login/verify' && req.method === 'POST') {
@@ -176,17 +195,17 @@ const server = http.createServer(async (req, res) => {
       if (!c) return sendJson(res, 400, { error: 'Sign-in challenge expired, try again' });
       const cred = one('SELECT * FROM credentials WHERE id=?', response?.id || '');
       if (!cred) return sendJson(res, 404, { error: 'Unknown passkey. Create an account first.' });
-      const v = await verifyAuthenticationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: RP_ID,
+      const v = await verifyAuthenticationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: rpIdFor(req),
         credential: { id: cred.id, publicKey: new Uint8Array(cred.public_key), counter: cred.counter }, requireUserVerification: true });
       if (!v.verified) return sendJson(res, 401, { error: 'Passkey could not be verified' });
       run('UPDATE credentials SET counter=?, last_used_at=? WHERE id=?', v.authenticationInfo.newCounter, now(), cred.id);
       log(cred.user_id, 'passkey', 'Signed in with passkey ' + cred.id.slice(0, 10) + '… (user verified)');
-      startSession(res, cred.user_id);
+      startSession(req, res, cred.user_id);
       return sendJson(res, 200, { ok: true });
     }
     if (p === '/api/logout' && req.method === 'POST') {
       const sid = cookies(req).mx_session; if (sid) run('DELETE FROM sessions WHERE id=?', sid);
-      res.setHeader('set-cookie', 'mx_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+      res.setHeader('set-cookie', 'mx_session=; HttpOnly; SameSite=Lax; Path=' + (BASE_PATH || '/') + '; Max-Age=0' + (isHttps(req) ? '; Secure' : ''));
       return sendJson(res, 200, { ok: true });
     }
 
@@ -208,7 +227,7 @@ const server = http.createServer(async (req, res) => {
       const pendingOut = one("SELECT COALESCE(SUM(amount),0) AS s FROM txs WHERE from_addr=? AND status='pending'", u.address).s;
       if (micro + pendingOut > u.balance) return sendJson(res, 400, { error: 'Insufficient balance' });
       const creds = q('SELECT id, transports FROM credentials WHERE user_id=?', u.id);
-      const options = await generateAuthenticationOptions({ rpID: RP_ID, userVerification: 'required', allowCredentials: creds.map((c) => ({ id: c.id, transports: JSON.parse(c.transports || '[]') })) });
+      const options = await generateAuthenticationOptions({ rpID: rpIdFor(req), userVerification: 'required', allowCredentials: creds.map((c) => ({ id: c.id, transports: JSON.parse(c.transports || '[]') })) });
       const ch = newChallenge('send', options.challenge, u.id, { to: dest, amount: micro });
       return sendJson(res, 200, { options, challenge_id: ch, summary: { to: dest, amount: usdc(micro) } });
     }
@@ -219,7 +238,7 @@ const server = http.createServer(async (req, res) => {
       if (!c || c.user_id !== u.id) return sendJson(res, 400, { error: 'Approval expired, start again' });
       const cred = one('SELECT * FROM credentials WHERE id=? AND user_id=?', response?.id || '', u.id);
       if (!cred) return sendJson(res, 403, { error: 'This passkey does not belong to the signed-in account' });
-      const v = await verifyAuthenticationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: RP_ID,
+      const v = await verifyAuthenticationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: rpIdFor(req),
         credential: { id: cred.id, publicKey: new Uint8Array(cred.public_key), counter: cred.counter }, requireUserVerification: true });
       if (!v.verified) { log(u.id, 'passkey', 'Transfer approval rejected: passkey verification failed'); return sendJson(res, 401, { error: 'Passkey approval failed' }); }
       run('UPDATE credentials SET counter=?, last_used_at=? WHERE id=?', v.authenticationInfo.newCounter, now(), cred.id);
@@ -248,7 +267,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/passkeys/options' && req.method === 'POST') {
       const u = currentUser(req); if (!u) return sendJson(res, 401, { error: 'Not signed in' });
       const existing = q('SELECT id, transports FROM credentials WHERE user_id=?', u.id);
-      const options = await generateRegistrationOptions({ rpName: RP_NAME, rpID: RP_ID, userName: u.username, userID: new TextEncoder().encode(u.id),
+      const options = await generateRegistrationOptions({ rpName: RP_NAME, rpID: rpIdFor(req), userName: u.username, userID: new TextEncoder().encode(u.id),
         attestationType: 'none', authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
         excludeCredentials: existing.map((c) => ({ id: c.id, transports: JSON.parse(c.transports || '[]') })) });
       return sendJson(res, 200, { options, challenge_id: newChallenge('addkey', options.challenge, u.id) });
@@ -258,7 +277,7 @@ const server = http.createServer(async (req, res) => {
       const { challenge_id, response } = await readBody(req);
       const c = takeChallenge(challenge_id, 'addkey');
       if (!c || c.user_id !== u.id) return sendJson(res, 400, { error: 'Challenge expired' });
-      const v = await verifyRegistrationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: RP_ID, requireUserVerification: true });
+      const v = await verifyRegistrationResponse({ response, expectedChallenge: c.challenge, expectedOrigin: ORIGINS, expectedRPID: rpIdFor(req), requireUserVerification: true });
       if (!v.verified) return sendJson(res, 400, { error: 'Passkey could not be verified' });
       const info = v.registrationInfo;
       run('INSERT INTO credentials (id, user_id, public_key, counter, transports, device_type, backed_up, created_at, last_used_at) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -272,11 +291,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    if (p === '/' || p === '/cabinet') return serveFile(res, path.join(__dirname, 'public', 'index.html'));
+    if (p === '/' || p === '/cabinet') return serveHtml(res, path.join(__dirname, 'public', 'index.html'));
     if (p.startsWith('/public/')) return serveFile(res, path.join(__dirname, 'public', path.basename(p)));
     res.writeHead(404); res.end('Not found');
   } catch (e) {
     sendJson(res, 400, { error: e.message });
   }
 });
-server.listen(PORT, '127.0.0.1', () => console.log('Passkey wallet demo: http://localhost:' + PORT + '/'));
+server.listen(PORT, HOST, () => console.log('Passkey wallet demo: http://' + HOST + ':' + PORT + '/'));
